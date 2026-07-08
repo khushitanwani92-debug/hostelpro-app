@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HostelPro — Student Records</title>
+<meta name="theme-color" content="#0f6e56">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root{
+    --ink:#1c1c1a; --sub:#6b6a63; --line:#e4e2d8; --line-strong:#cfccbe;
+    --bg:#faf9f5; --card:#ffffff; --accent:#0f6e56; --accent-light:#e1f5ee;
+    --accent-dark:#085041; --danger:#993c1d; --danger-light:#faece7;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); padding:24px 16px 80px;
+  }
+  .wrap{max-width:960px; margin:0 auto;}
+  header{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:24px; flex-wrap:wrap; gap:12px;}
+  header h1{font-size:20px; font-weight:600; margin:0 0 4px;}
+  header p{margin:0; color:var(--sub); font-size:13px;}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:10px 18px; text-align:center;}
+  .stat .n{font-size:22px; font-weight:600; color:var(--accent-dark);}
+  .stat .l{font-size:11px; color:var(--sub); text-transform:uppercase; letter-spacing:.04em;}
+
+  .panel{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px; margin-bottom:20px;}
+  .panel h2{font-size:15px; font-weight:600; margin:0 0 16px; display:flex; align-items:center; gap:8px;}
+  .panel h2 .bar{width:4px; height:16px; background:var(--accent); border-radius:2px; display:inline-block;}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px;}
+  .field label{display:block; font-size:12px; color:var(--sub); margin-bottom:5px;}
+  .field input, .field select{
+    width:100%; padding:10px; border:1px solid var(--line-strong); border-radius:7px;
+    font-size:14px; background:#fff; color:var(--ink);
+  }
+  .field input:focus, .field select:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-light);}
+
+  .actions{margin-top:18px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  button{
+    border:1px solid var(--line-strong); background:#fff; color:var(--ink);
+    padding:10px 18px; border-radius:7px; font-size:14px; cursor:pointer; font-weight:500;
+  }
+  button:hover{background:#f4f3ee;}
+  button.primary{background:var(--accent); border-color:var(--accent); color:#fff;}
+  button.primary:hover{background:var(--accent-dark);}
+  button.ghost-danger{border-color:var(--danger); color:var(--danger); background:#fff;}
+  button.ghost-danger:hover{background:var(--danger-light);}
+  .save-note{font-size:12px; color:var(--sub);}
+  .save-note.ok{color:var(--accent-dark);}
+
+  .searchbar{display:flex; gap:10px; margin-bottom:14px;}
+  .searchbar input{flex:1; padding:10px 12px; border:1px solid var(--line-strong); border-radius:7px; font-size:14px;}
+
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th{text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.03em; color:var(--sub); padding:8px 6px; border-bottom:1px solid var(--line);}
+  td{padding:10px 6px; border-bottom:1px solid var(--line); vertical-align:top;}
+  tr:hover td{background:#fbfaf6;}
+  .name{font-weight:600;}
+  .muted{color:var(--sub); font-size:12px;}
+  .rowbtns{display:flex; gap:6px; flex-wrap:wrap;}
+  .rowbtns button{padding:5px 10px; font-size:12px;}
+  .empty{text-align:center; padding:40px 10px; color:var(--sub); font-size:13.5px;}
+  .badge{display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; background:var(--accent-light); color:var(--accent-dark); font-weight:500;}
+  .tablewrap{overflow-x:auto;}
+  .toolbar{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>HostelPro — Student records</h1>
+      <p>Add and manage student information. Saved automatically on this device.</p>
+    </div>
+    <div class="stat"><div class="n" id="statCount">0</div><div class="l">Students</div></div>
+  </header>
+
+  <div class="panel">
+    <h2><span class="bar"></span><span id="formTitle">Add a student</span></h2>
+    <div class="grid">
+      <div class="field"><label>Student name *</label><input id="f_name" placeholder="Full name"></div>
+      <div class="field"><label>Contact number *</label><input id="f_contact" placeholder="10-digit mobile number"></div>
+      <div class="field"><label>Date of birth</label><input id="f_dob" type="date"></div>
+      <div class="field"><label>Gender</label>
+        <select id="f_gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select>
+      </div>
+      <div class="field" style="grid-column:1/-1"><label>Address *</label><input id="f_address" placeholder="Full residential address"></div>
+
+      <div class="field"><label>Course / institution</label><input id="f_course" placeholder="e.g. B.Com, XYZ College"></div>
+      <div class="field"><label>Room number</label><input id="f_room" placeholder="e.g. A-104"></div>
+      <div class="field"><label>Admission date</label><input id="f_admission" type="date"></div>
+      <div class="field"><label>Blood group</label>
+        <select id="f_blood"><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+      </div>
+
+      <div class="field"><label>Guardian name</label><input id="f_guardian" placeholder="Father / guardian name"></div>
+      <div class="field"><label>Guardian contact</label><input id="f_guardian_contact" placeholder="Guardian mobile number"></div>
+      <div class="field"><label>ID proof type</label>
+        <select id="f_idtype"><option value="">Select</option><option>Aadhaar</option><option>PAN</option><option>Voter ID</option><option>Passport</option><option>Other</option></select>
+      </div>
+      <div class="field"><label>ID proof number</label><input id="f_idnumber" placeholder="ID number"></div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="saveBtn" onclick="saveStudent()">Save student</button>
+      <button id="clearBtn" onclick="clearForm()">Clear form</button>
+      <span class="save-note" id="saveNote"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="bar"></span>All students</h2>
+    <div class="toolbar">
+      <div class="searchbar" style="flex:1;">
+        <input id="search" placeholder="Search by name, room, or contact number" oninput="renderTable()">
+      </div>
+      <button onclick="exportData()">Export backup</button>
+      <button onclick="document.getElementById('importFile').click()">Import backup</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
+    </div>
+    <div class="tablewrap" id="tableWrap"></div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'hostelpro_students_v1';
+let students = [];
+let editingId = null;
+
+function loadStudents(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    students = raw ? JSON.parse(raw) : [];
+  }catch(e){
+    students = [];
+  }
+  renderTable();
+}
+
+function persist(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+function fieldIds(){
+  return ['name','contact','dob','gender','address','course','room','admission','blood','guardian','guardian_contact','idtype','idnumber'];
+}
+
+function getFormData(){
+  const data = {};
+  fieldIds().forEach(id => data[id] = document.getElementById('f_'+id).value.trim());
+  return data;
+}
+
+function setFormData(data){
+  fieldIds().forEach(id => document.getElementById('f_'+id).value = data[id] || '');
+}
+
+function clearForm(){
+  setFormData({});
+  editingId = null;
+  document.getElementById('formTitle').textContent = 'Add a student';
+  document.getElementById('saveBtn').textContent = 'Save student';
+  document.getElementById('saveNote').textContent = '';
+}
+
+function saveStudent(){
+  const data = getFormData();
+  if(!data.name || !data.contact || !data.address){
+    document.getElementById('saveNote').textContent = 'Name, contact number, and address are required.';
+    document.getElementById('saveNote').className = 'save-note';
+    return;
+  }
+  if(editingId){
+    const idx = students.findIndex(s => s.id === editingId);
+    if(idx > -1) students[idx] = {...data, id: editingId, createdAt: students[idx].createdAt};
+  } else {
+    students.push({...data, id: 'stu_' + Date.now(), createdAt: new Date().toISOString()});
+  }
+  const ok = persist();
+  document.getElementById('saveNote').textContent = ok ? 'Saved.' : 'Could not save — try again.';
+  document.getElementById('saveNote').className = ok ? 'save-note ok' : 'save-note';
+  clearForm();
+  renderTable();
+}
+
+function editStudent(id){
+  const s = students.find(s => s.id === id);
+  if(!s) return;
+  setFormData(s);
+  editingId = id;
+  document.getElementById('formTitle').textContent = 'Edit student';
+  document.getElementById('saveBtn').textContent = 'Update student';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function deleteStudent(id){
+  students = students.filter(s => s.id !== id);
+  persist();
+  renderTable();
+}
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(students, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'hostelpro-students-backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const imported = JSON.parse(e.target.result);
+      if(Array.isArray(imported)){
+        students = imported;
+        persist();
+        renderTable();
+        document.getElementById('saveNote').textContent = 'Backup imported.';
+        document.getElementById('saveNote').className = 'save-note ok';
+      }
+    }catch(err){
+      alert('Could not read this file. Make sure it is a HostelPro backup JSON file.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function renderTable(){
+  document.getElementById('statCount').textContent = students.length;
+  const q = (document.getElementById('search').value || '').toLowerCase();
+  const filtered = students.filter(s =>
+    !q || (s.name||'').toLowerCase().includes(q) || (s.room||'').toLowerCase().includes(q) || (s.contact||'').includes(q)
+  );
+  const wrap = document.getElementById('tableWrap');
+  if(filtered.length === 0){
+    wrap.innerHTML = '<div class="empty">' + (students.length===0 ? 'No students added yet. Fill the form above to add the first one.' : 'No students match your search.') + '</div>';
+    return;
+  }
+  let rows = filtered.map(s => `
+    <tr>
+      <td><div class="name">${escapeHtml(s.name)}</div><div class="muted">${escapeHtml(s.course||'')}</div></td>
+      <td>${escapeHtml(s.contact)}<div class="muted">${escapeHtml(s.guardian_contact ? 'Guardian: '+s.guardian_contact : '')}</div></td>
+      <td>${escapeHtml(s.address)}</td>
+      <td>${s.room ? '<span class="badge">Room '+escapeHtml(s.room)+'</span>' : '<span class="muted">—</span>'}</td>
+      <td class="rowbtns">
+        <button onclick="editStudent('${s.id}')">Edit</button>
+        <button class="ghost-danger" onclick="if(confirm('Delete this student record?')) deleteStudent('${s.id}')">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+  wrap.innerHTML = `
+    <table>
+      <thead><tr><th>Student</th><th>Contact</th><th>Address</th><th>Room</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str || '';
+  return d.innerHTML;
+}
+
+loadStudents();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
